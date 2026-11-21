@@ -1,5 +1,7 @@
 Type_of_purchases = tuple[str, float]
 
+
+
 def first_menu() -> None:
     ''' This function prints the first menu for the expense tracker.
     '''
@@ -78,12 +80,49 @@ def verif_price() -> float:
             
 def add_expense() -> tuple[str,float]:       
     return (verif_purchase(),verif_price())
+
+def add_budget() -> float:
+    '''This function verify the validity of the budget.
+    '''
+    budget_prompt = 'Add your initial budget: '
+    
+    while True:
+        try:
+            budget = float(input(budget_prompt))
+
+            if budget > 0:
+                return budget
+            else:
+                print('Invalid budget. Enter a positive number.')
+
+        except ValueError:
+            print('Invalid input. Please enter a number.')       
+
+def add_to_file(filename: str, expense: Type_of_purchases) -> None:
+    '''This function adds one expense to a file.
+    '''
+    purchase = expense[0]
+    price = expense[1]
+
+    with open(filename, 'a') as fhandle:
+        fhandle.write(purchase + ',' + str(price) + '\n')
+        
+def calculate_expenses(filename:str) -> float:
+    '''This function calculates the total expenses made.
+    '''
+    with open(filename, 'r') as fhandle:
+        total_expenses = 0.0
+        for line in fhandle:
+            list_of_expenses = line.strip().split(',')
+            
+            total_expenses += float(list_of_expenses[1])
                
+    return total_expenses
+
 def main() -> None:
     '''This function is the heart of the expense tracker.
     '''
     first_menu()
-    purchases: list[Type_of_purchases] = []
 
     while True:
         print('')
@@ -95,10 +134,40 @@ def main() -> None:
             break
 
         elif choice == 1:
-            purchases.append(add_expense())
-        
-        elif choice == 3:
+            expense = add_expense()
+            add_to_file('expenses.csv', expense)
             
-
+        elif choice == 3:
+            with open('expenses.csv', 'r') as fhandle:
+                print(fhandle.read())
+        
+        elif choice == 4:
+            total_expenses = calculate_expenses('expenses.csv')
+            print(f'Your total expenses are {total_expenses}')
+            
+        elif choice == 2:
+            with open('Budget.txt', 'w') as fhandle:
+                budget = add_budget()
+                fhandle.write(str(budget))
+                
+        elif choice == 5:
+            with open('Budget.txt', 'r') as fhandle:
+                print(fhandle.read())
+                
+        elif choice == 6:
+            total_expenses = calculate_expenses('expenses.csv')
+        
+            with open('Budget.txt', 'r') as fhandle:
+                try:
+                    remaining_budget = float(fhandle.read()) - total_expenses
+        
+                except ValueError:
+                    print('No budget. Please set an initial budget first.')
+        
+                else:
+                    print(f'Your remaining budget is ${remaining_budget:.2f}')
+                    
+        print('')
         menu()
         
+main()
