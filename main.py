@@ -110,14 +110,17 @@ def add_to_file(filename: str, expense: Type_of_purchases) -> None:
 def calculate_expenses(filename:str) -> float:
     '''This function calculates the total expenses made.
     '''
-    with open(filename, 'r') as fhandle:
-        total_expenses = 0.0
-        for line in fhandle:
-            list_of_expenses = line.strip().split(',')
+    try:
+        with open(filename, 'r') as fhandle:
+            total_expenses = 0.0
+            for line in fhandle:
+                list_of_expenses = line.strip().split(',')
             
-            total_expenses += float(list_of_expenses[1])
+                total_expenses += float(list_of_expenses[1])
                
-    return total_expenses
+            return total_expenses
+    except FileNotFoundError:
+        return 0.0
 
 def main() -> None:
     '''This function is the heart of the expense tracker.
@@ -138,8 +141,11 @@ def main() -> None:
             add_to_file('expenses.csv', expense)
             
         elif choice == 3:
-            with open('expenses.csv', 'r') as fhandle:
-                print(fhandle.read())
+            try:
+                with open('expenses.csv', 'r') as fhandle:
+                    print(fhandle.read())
+            except FileNotFoundError:
+                print('No expenses recorded yet.')
         
         elif choice == 4:
             total_expenses = calculate_expenses('expenses.csv')
@@ -151,21 +157,24 @@ def main() -> None:
                 fhandle.write(str(budget))
                 
         elif choice == 5:
-            with open('Budget.txt', 'r') as fhandle:
-                print(fhandle.read())
+            try:
+                with open('Budget.txt', 'r') as fhandle:
+                    print(fhandle.read())
+            except FileNotFoundError:
+                print('No budget set yet.')
                 
         elif choice == 6:
             total_expenses = calculate_expenses('expenses.csv')
-        
-            with open('Budget.txt', 'r') as fhandle:
-                try:
+            
+            try:
+                with open('Budget.txt', 'r') as fhandle:
                     remaining_budget = float(fhandle.read()) - total_expenses
         
-                except ValueError:
-                    print('No budget. Please set an initial budget first.')
+            except (ValueError, FileNotFoundError):
+                print('No budget. Please set an initial budget first.')
         
-                else:
-                    print(f'Your remaining budget is ${remaining_budget:.2f}')
+            else:
+                print(f'Your remaining budget is ${remaining_budget:.2f}')
                     
         print('')
         menu()
