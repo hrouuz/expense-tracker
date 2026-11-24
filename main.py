@@ -1,3 +1,4 @@
+import math
 Type_of_purchases = tuple[str, float]
 
 
@@ -45,21 +46,17 @@ def get_choice() -> int:
             print('Invalid input. Please enter a number.') 
 
 def verif_purchase() -> str:
-    '''This function verify the validity of the purchase.
+    '''This function verifies the validity of the purchase.
     '''
     purchase_prompt = 'Add your purchase: '
-    
+
     while True:
-        try:
-            purchase = input(purchase_prompt)
-            
-            if purchase.strip() != '':
-                return purchase.strip()
-            else:
-                print('Invalid purchase.')
-        
-        except ValueError:
-            print('Invalid input. Please enter a number.')
+        purchase = input(purchase_prompt)
+
+        if purchase.strip() != '':
+            return purchase.strip()
+        else:
+            print('Invalid purchase.')
             
 def verif_price() -> float:
     '''This function verify the validity of the price.
@@ -70,7 +67,7 @@ def verif_price() -> float:
         try:
             price = float(input(price_prompt))
 
-            if price > 0:
+            if price > 0 and math.isfinite(price):
                 return price
             else:
                 print('Invalid price. Enter a positive number.')
@@ -90,7 +87,7 @@ def add_budget() -> float:
         try:
             budget = float(input(budget_prompt))
 
-            if budget > 0:
+            if budget > 0 and math.isfinite(budget):
                 return budget
             else:
                 print('Invalid budget. Enter a positive number.')
@@ -107,20 +104,26 @@ def add_to_file(filename: str, expense: Type_of_purchases) -> None:
     with open(filename, 'a') as fhandle:
         fhandle.write(purchase + ',' + str(price) + '\n')
         
-def calculate_expenses(filename:str) -> float:
+def calculate_expenses(filename: str) -> float:
     '''This function calculates the total expenses made.
     '''
+    total_expenses = 0.0
+
     try:
         with open(filename, 'r') as fhandle:
-            total_expenses = 0.0
             for line in fhandle:
                 list_of_expenses = line.strip().split(',')
-            
-                total_expenses += float(list_of_expenses[1])
-               
-            return total_expenses
+
+                try:
+                    total_expenses += float(list_of_expenses[1])
+
+                except (ValueError, IndexError):
+                    print('Invalid expense record skipped.')
+
     except FileNotFoundError:
         return 0.0
+
+    return total_expenses
 
 def main() -> None:
     '''This function is the heart of the expense tracker.
@@ -143,13 +146,25 @@ def main() -> None:
         elif choice == 3:
             try:
                 with open('expenses.csv', 'r') as fhandle:
-                    print(fhandle.read())
+                    if fhandle.read().strip() == '':
+                        print('No expenses recorded yet.')
+                    else:
+                        fhandle.seek(0)
+                        for line in fhandle:
+                            line = line.strip().split(',')
+        
+                            try:
+                                print(f'{line[0]} - ${float(line[1]):.2f}')
+        
+                            except (ValueError, IndexError):
+                                print('Invalid expense record skipped.')
+        
             except FileNotFoundError:
                 print('No expenses recorded yet.')
         
         elif choice == 4:
             total_expenses = calculate_expenses('expenses.csv')
-            print(f'Your total expenses are {total_expenses}')
+            print(f'Your total expenses are ${float(total_expenses):.2f}')
             
         elif choice == 2:
             with open('Budget.txt', 'w') as fhandle:
@@ -159,8 +174,8 @@ def main() -> None:
         elif choice == 5:
             try:
                 with open('Budget.txt', 'r') as fhandle:
-                    print(fhandle.read())
-            except FileNotFoundError:
+                    print(f'${float(fhandle.read()):.2f}')
+            except (ValueError, FileNotFoundError):
                 print('No budget set yet.')
                 
         elif choice == 6:
