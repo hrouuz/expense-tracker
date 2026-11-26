@@ -1,0 +1,140 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Settings - Expense Tracker</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body class="{{ theme }}">
+    <div class="container">
+
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <h2>Expense Tracker</h2>
+
+            <nav>
+                <ul>
+                    <li>
+                        <a href="/">Dashboard</a>
+                    </li>
+
+                    <li>
+                        <a href="/expenses">Expenses</a>
+                    </li>
+
+                    <li>
+                        <a href="/budget">Budget</a>
+                    </li>
+
+                    <li>
+                        <a href="/settings" aria-current="page">
+                            Settings
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+        </aside>
+
+        <!-- Settings Page -->
+        <main class="main-content">
+
+            <header>
+                <h1>Settings</h1>
+                <p>
+                    Customize your Expense Tracker.
+                </p>
+            </header>
+
+            <!-- Preferences -->
+            <section class="add-expense">
+                <h2>Preferences</h2>
+
+                <form action="/settings" method="POST">
+
+                    <label for="currency">
+                        Currency
+                    </label>
+
+                    <select id="currency" name="currency">
+                        <option value="CAD"
+                            {% if currency == 'CAD' %}
+                            selected
+                            {% endif %}>
+                            CAD - Canadian Dollar
+                        </option>
+
+                        <option value="USD"
+                            {% if currency == 'USD' %}
+                            selected
+                            {% endif %}>
+                            USD - US Dollar
+                        </option>
+
+                        <option value="EUR"
+                            {% if currency == 'EUR' %}
+                            selected
+                            {% endif %}>
+                            EUR - Euro
+                        </option>
+
+                        <option value="TND"
+                            {% if currency == 'TND' %}
+                            selected
+                            {% endif %}>
+                            TND - Tunisian Dinar
+                        </option>
+                    </select>
+
+                    <label for="theme">
+                        Appearance
+                    </label>
+
+                    <select id="theme" name="theme">
+                        <option value="dark"
+                            {% if theme == 'dark' %}
+                            selected
+                            {% endif %}>
+                            Dark Mode
+                        </option>
+
+                        <option value="light"
+                            {% if theme == 'light' %}
+                            selected
+                            {% endif %}>
+                            Light Mode
+                        </option>
+                    </select>
+
+                    <button type="submit">
+                        Save Settings
+                    </button>
+
+                </form>
+            </section>
+
+            <!-- Export Data -->
+            <section class="add-expense">
+                <h2>Export Data</h2>
+
+                <p>
+                    Download all your recorded expenses
+                    as a CSV file.
+                </p>
+
+                <a href="{{ url_for('export_expenses') }}"
+                   class="export-btn">
+                    Download Expenses CSV
+                </a>
+            </section>
+
+        </main>
+    </div>
+</body>
+</html>

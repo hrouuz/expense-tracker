@@ -1,4 +1,6 @@
 .DS_Store
 Budget.txt
-Expenses.csv
 expenses.csv
+.venv/
+__pycache__/
+expenses.db
